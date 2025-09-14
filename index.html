@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enhanced Career & Skills Advisor</title>
+  <style>
+    :root {
+      --color-bg-light: #f4f4f4;
+      --color-bg-dark: #1e1e1e;
+      --color-text-light: #333;
+      --color-text-dark: #ddd;
+      --color-primary: #ff6600;
+      --color-primary-dark: #ff3300;
+      --color-success: #30a657;
+      --color-card-bg-light: #e8ffe8;
+      --color-card-bg-dark: #264d26;
+      --transition: 0.3s ease-in-out;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--color-bg-light);
+      color: var(--color-text-light);
+      line-height: 1.6;
+      margin: 0;
+      transition: background var(--transition), color var(--transition);
+    }
+    body.dark-mode {
+      background: var(--color-bg-dark);
+      color: var(--color-text-dark);
+    }
+    header {
+      background: var(--color-primary);
+      color: white;
+      text-align: center;
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    main {
+      max-width: 650px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: background var(--transition), color var(--transition);
+    }
+    body.dark-mode main {
+      background: #121212;
+    }
+    .advisor-form h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    form label {
+      display: block;
+      margin: 1rem 0 0.2rem 0;
+    }
+    .input-group {
+      position: relative;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 5px var(--color-primary);
+    }
+    button, select {
+      padding: 12px 24px;
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background var(--transition);
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+    button:hover, select:hover {
+      background: var(--color-primary-dark);
+    }
+    .inline-button {
+      width: auto;
+      display: inline-block;
+      margin-left: 10px;
+    }
+    .results-section {
+      margin-top: 2rem;
+    }
+    .recommendation-card {
+      background: var(--color-card-bg-light);
+      border-left: 5px solid var(--color-success);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background var(--transition);
+      outline: none;
+    }
+    body.dark-mode .recommendation-card {
+      background: var(--color-card-bg-dark);
+      border-left-color: #8ccf8c;
+    }
+    .recommendation-card:hover,
+    .recommendation-card:focus {
+      background: #dcffe0;
+      outline: none;
+    }
+    body.dark-mode .recommendation-card:hover,
+    body.dark-mode .recommendation-card:focus {
+      background: #3a693a;
+    }
+    .details-popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 90vw;
+      max-height: 80vh;
+      overflow-y: auto;
+      background: white;
+      padding: 1.5rem 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0, 0.4);
+      z-index: 1100;
+      transition: background var(--transition), color var(--transition);
+    }
+    body.dark-mode .details-popup {
+      background: #222;
+      color: var(--color-text-dark);
+    }
+    .details-popup.active {
+      display: block;
+    }
+    .popup-header {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+    .popup-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--color-primary);
+      font-weight: bold;
+      background: none;
+      border: none;
+    }
+    /* Autocomplete suggestions */
+    .suggestions-list {
+      position: absolute;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 0 0 5px 5px;
+      max-height: 150px;
+      overflow-y: auto;
+      width: 100%;
+      z-index: 100;
+      box-sizing: border-box;
+    }
+    body.dark-mode .suggestions-list {
+      background: #333;
+      color: var(--color-text-dark);
+      border-color: #444;
+    }
+    .suggestion-item {
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .suggestion-item:hover {
+      background: var(--color-primary);
+      color: white;
+    }
+    /* Dark mode toggle */
+    .dark-mode-toggle {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: var(--color-primary);
+      border: none;
+      border-radius: 20px;
+      color: white;
+      cursor: pointer;
+      padding: 8px 15px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transition: background var(--transition);
+      z-index: 1200;
+    }
+    .dark-mode-toggle:hover {
+      background: var(--color-primary-dark);
+    }
+    footer {
+      text-align: center;
+      background: #333;
+      color: white;
+      padding: 1rem 0;
+      margin-top: 2rem;
+      border-radius: 0 0 10px 10px;
+      transition: background var(--transition), color var(--transition);
+    }
+    body.dark-mode footer {
+      background: #111;
+      color: var(--color-text-dark);
+    }
+    @media (max-width: 700px) {
+      main {
+        margin: 1rem;
+        padding: 1rem;
+      }
+    }
+    /* Multi-filter controls */
+    .filter-controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    .filter-controls > * {
+      flex: 1 1 48%;
+      min-width: 140px;
+    }
+    /* Loading spinner */
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--color-primary);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Personalized Career & Skills Advisor</h1>
+  </header>
+  <button class="dark-mode-toggle" aria-label="Toggle Dark Mode">🌙 Dark Mode</button>
+  <main>
+    <section class="advisor-form" aria-label="Career input form">
+      <h2>Find the Best Career Path for You</h2>
+      <form id="careerForm" autocomplete="off" aria-describedby="formDescription">
+        <p id="formDescription" style="font-size:0.9rem; color:#666; max-width: 400px; margin:0 auto 1rem auto;">
+          Enter your current <strong>skills</strong> and <strong>interests</strong> as comma-separated values.<br/>
+          Use the autocomplete suggestions or type freely.<br/>
+          Then get personalized career recommendations.
+        </p>
+        <div class="input-group" style="margin-bottom:16px; position:relative;">
+          <label for="skills">Your Skills (comma separated):</label>
+          <input type="text" id="skills" name="skills" placeholder="e.g. Python, Data Analysis, HTML" aria-autocomplete="list" aria-controls="skillsSuggestions" aria-haspopup="listbox" required />
+          <ul id="skillsSuggestions" class="suggestions-list" role="listbox"></ul>
+        </div>
+        
+        <div class="input-group" style="margin-bottom:16px; position:relative;">
+          <label for="interests">Your Interests (comma separated):</label>
+          <input type="text" id="interests" name="interests" placeholder="e.g. AI, Web, Analytics" aria-autocomplete="list" aria-controls="interestsSuggestions" aria-haspopup="listbox" required />
+          <ul id="interestsSuggestions" class="suggestions-list" role="listbox"></ul>
+        </div>
+        
+        <button type="submit" aria-label="Get career recommendations">Get Recommendations</button>
+        <button type="button" id="clearFormBtn" class="inline-button" aria-label="Clear form inputs">Clear</button>
+      </form>
+
+      <section class="filter-controls" aria-label="Sort and filter recommendations" style="margin-top: 1rem;">
+        <select id="sortBy" aria-label="Sort recommendations by">
+          <option value="score" selected>Sort by Score (Best Match)</option>
+          <option value="confidence">Sort by Match Confidence %</option>
+          <option value="fewestSkillGaps">Sort by Fewest Skill Gaps</option>
+          <option value="name">Sort Alphabetically</option>
+        </select>
+        <select id="minScoreFilter" aria-label="Filter by minimum match score">
+          <option value="0" selected>Show All Scores</option>
+          <option value="1">Minimum score 1</option>
+          <option value="2">Minimum score 2</option>
+          <option value="3">Minimum score 3</option>
+          <option value="4">Minimum score 4</option>
+          <option value="5">Minimum score 5</option>
+        </select>
+      </section>
+
+      <button id="saveProfileBtn" class="inline-button" style="background:#2a7aeb;" aria-label="Save current profile inputs">Save Profile</button>
+      <button id="loadProfileBtn" class="inline-button" style="background:#4aaf50;" aria-label="Load saved profile inputs">Load Profile</button>
+      <button id="exportResultsBtn" class="inline-button" style="background:#555;" aria-label="Export current recommendations">Export Recommendations</button>
+
+      <div id="loadingSpinner" class="loading-spinner" role="alert" aria-live="assertive" style="display:none;"></div>
+    </section>
+    
+    <section id="results" class="results-section" aria-live="polite" aria-atomic="true" aria-label="Career recommendations section">
+      <!-- Career recommendations appear here -->
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Personalized Career & Skills Advisor</p>
+  </footer>
+
+  <div class="details-popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle" tabindex="-1" id="careerDetailsPopup">
+    <button class="popup-close" aria-label="Close career details popup" id="closePopupBtn">&times;</button>
+    <div class="popup-header" id="popupTitle"></div>
+    <div id="popupContent"></div>
+  </div>
+
+  <script>
+    // Dark mode toggle
+    const toggleBtn = document.querySelector(".dark-mode-toggle");
+    toggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      toggleBtn.textContent = document.body.classList.contains("dark-mode") ? "☀️ Light Mode" : "🌙 Dark Mode";
+      localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    });
+    // Apply saved dark mode preference
+    if(localStorage.getItem('darkMode') === 'true'){
+      document.body.classList.add('dark-mode');
+      toggleBtn.textContent = "☀️ Light Mode";
+    }
+
+    // Data sets for autocomplete suggestions - expanded and sorted for better UX
+    const SUGGESTED_SKILLS = [
+      "ai", "aws", "cad", "cloud computing", "css", "data analysis", "deep learning",
+      "docker", "html", "javascript", "kubernetes", "math", "machine learning",
+      "python", "statistics", "thermodynamics", "ux", "web"
+    ].sort();
+    const SUGGESTED_INTERESTS = [
+      "ai", "analytics", "blockchain", "cloud", "cybersecurity",
+      "data science", "design", "gaming", "manufacturing", "web", "ux"
+    ].sort();
+
+    // Expanded careers with skills, interests, descriptions, and learning resource links per skill
+    const CAREERS = [
+      {
+        name: "Data Scientist",
+        skills: ["python", "machine learning", "statistics"],
+        interests: ["ai", "analytics"],
+        description: "Data Scientists analyze and interpret complex data to help companies make informed decisions. They use machine learning, statistics, and programming skills.",
+        resources: {
+          python: "https://www.learnpython.org/",
+          "machine learning": "https://www.coursera.org/learn/machine-learning",
+          statistics: "https://www.khanacademy.org/math/statistics-probability"
+        }
+      },
+      {
+        name: "Web Developer",
+        skills: ["html", "css", "javascript"],
+        interests: ["web", "ux"],
+        description: "Web Developers build and maintain websites focusing on front-end, back-end, or full-stack development using web technologies.",
+        resources: {
+          html: "https://www.w3schools.com/html/",
+          css: "https://www.w3schools.com/css/",
+          javascript: "https://developer.mozilla.org/en-US/docs/Web/JavaScript"
+        }
+      },
+      {
+        name: "Mechanical Engineer",
+        skills: ["cad", "thermodynamics", "math"],
+        interests: ["design", "manufacturing"],
+        description: "Mechanical Engineers design, analyze, and improve mechanical systems and products using principles of physics and mechanics.",
+        resources: {
+          cad: "https://www.autodesk.com/solutions/cad-software/",
+          thermodynamics: "https://www.khanacademy.org/science/physics/thermodynamics",
+          math: "https://www.khanacademy.org/math"
+        }
+      },
+      {
+        name: "Cloud Engineer",
+        skills: ["aws", "docker", "kubernetes", "cloud computing"],
+        interests: ["cloud", "cybersecurity"],
+        description: "Cloud Engineers design, deploy, and maintain cloud infrastructure using cloud platforms and container orchestration technologies.",
+        resources: {
+          aws: "https://aws.amazon.com/training/",
+          docker: "https://www.docker.com/resources/what-container",
+          kubernetes: "https://kubernetes.io/docs/tutorials/",
+          "cloud computing": "https://www.coursera.org/learn/cloud-computing"
+        }
+      },
+      {
+        name: "UX Designer",
+        skills: ["ux", "design", "web"],
+        interests: ["design", "gaming", "web"],
+        description: "UX Designers focus on creating intuitive and engaging user experiences for digital products through research and design principles.",
+        resources: {
+          ux: "https://www.interaction-design.org/courses/user-experience-design",
+          design: "https://www.canva.com/learn/design-elements/",
+          web: "https://developer.mozilla.org/en-US/docs/Learn"
+        }
+      }
+    ];
+
+    // Elements
+    const careerForm = document.getElementById("careerForm");
+    const resultsSection = document.getElementById("results");
+    const popup = document.getElementById("careerDetailsPopup");
+    const closePopupBtn = document.getElementById("closePopupBtn");
+    const popupTitle = document.getElementById("popupTitle");
+    const popupContent = document.getElementById("popupContent");
+    const skillsInput = document.getElementById("skills");
+    const interestsInput = document.getElementById("interests");
+    const skillsSuggestions = document.getElementById("skillsSuggestions");
+    const interestsSuggestions = document.getElementById("interestsSuggestions");
+    const clearFormBtn = document.getElementById("clearFormBtn");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
+    const loadProfileBtn = document.getElementById("loadProfileBtn");
+    const sortBySelect = document.getElementById("sortBy");
+    const minScoreFilterSelect = document.getElementById("minScoreFilter");
+    const exportResultsBtn = document.getElementById("exportResultsBtn");
+    const loadingSpinner = document.getElementById("loadingSpinner");
+
+    // Utility to parse and lowercase user input skills & interests into sets
+    function parseInput(inputStr) {
+      return inputStr
+        .toLowerCase()
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    // Fuzzy/autocomplete helper - partial and fuzzy search in suggestions list excluding already included items
+    function fuzzySuggestions(inputElem, suggestionsElem, suggestionsData) {
+      const inputVal = inputElem.value.toLowerCase();
+      const lastEntry = inputVal.split(",").pop().trim();
+      suggestionsElem.innerHTML = "";
+      if (!lastEntry.length) {
+        suggestionsElem.style.display = "none";
+        return;
+      }
+      // Create regex for fuzzy match from lastEntry (basic containment)
+      const regex = new RegExp(lastEntry.split('').join('.*'), 'i');
+      const exclusions = new Set(inputVal.split(",").map(s => s.trim()));
+      const filtered = suggestionsData.filter(item => regex.test(item) && !exclusions.has(item));
+      if (filtered.length === 0) {
+        suggestionsElem.style.display = "none";
+        return;
+      }
+      filtered.forEach(suggestion => {
+        const item = document.createElement("li");
+        item.className = "suggestion-item";
+        item.textContent = suggestion;
+        item.setAttribute("role","option");
+        item.onclick = () => {
+          let vals = inputElem.value.split(",");
+          vals.pop();
+          vals.push(" " + suggestion);
+          inputElem.value = vals.join(",").replace(/^,/, "").trimStart() + ", ";
+          inputElem.focus();
+          suggestionsElem.style.display = "none";
+        };
+        suggestionsElem.appendChild(item);
+      });
+      suggestionsElem.style.display = "block";
+    }
+
+    // Hide suggestions on blur after short delay to allow click
+    function hideSuggestionsWithDelay(suggestionsElem) {
+      setTimeout(() => {
+        suggestionsElem.style.display = "none";
+      }, 150);
+    }
+
+    // Scoring logic with skill gap analysis and confidence percentage calculation
+    function scoreCareer(userSkills, userInterests, career) {
+      const userSkillsSet = new Set(userSkills);
+      const userInterestsSet = new Set(userInterests);
+      const matchingSkills = career.skills.filter(skill => userSkillsSet.has(skill));
+      const matchingInterests = career.interests.filter(interest => userInterestsSet.has(interest));
+      // Skills user lacks for this career
+      const lackingSkills = career.skills.filter(skill => !userSkillsSet.has(skill));
+      // Confidence as percentage: (matched skills + interests)/(total skills + interests) * 100
+      const totalCriteria = career.skills.length + career.interests.length;
+      const matchedCount = matchingSkills.length + matchingInterests.length;
+      const confidence = totalCriteria === 0 ? 0 : Math.round((matchedCount / totalCriteria) * 100);
+      const score = matchedCount; // raw score for sorting
+
+      return {
+        score,
+        confidence,
+        matchingSkills,
+        matchingInterests,
+        lackingSkills
+      };
+    }
+
+    // Display popup with career details & skill gap with learning resource links
+    function showCareerDetails(career, matchData) {
+      popupTitle.textContent = career.name;
+      let resourceLinks = "";
+      if (matchData.lackingSkills.length > 0 && career.resources) {
+        resourceLinks = "<ul>";
+        matchData.lackingSkills.forEach(skill => {
+          const url = career.resources[skill];
+          resourceLinks += `<li>${skill}: ${url ? `<a href="${url}" target="_blank" rel="noopener">${url}</a>` : "No resource available."}</li>`;
+        });
+        resourceLinks += "</ul>";
+      } else {
+        resourceLinks = "<p>You're well-prepared! No skills gaps detected.</p>";
+      }
+      popupContent.innerHTML = `
+        <p>${career.description}</p>
+        <p><strong>Matching Skills:</strong> ${matchData.matchingSkills.join(", ") || "None"}</p>
+        <p><strong>Matching Interests:</strong> ${matchData.matchingInterests.join(", ") || "None"}</p>
+        <p><strong>Skills You Could Learn:</strong></p>
+        ${resourceLinks}
+        <p><strong>Match Confidence:</strong> ${matchData.confidence}%</p>
+      `;
+      popup.classList.add("active");
+      popup.focus();
+    }
+
+    // Close popup
+    closePopupBtn.onclick = () => {
+      popup.classList.remove("active");
+    };
+    // Close popup on outside click
+    window.onclick = (e) => {
+      if (e.target === popup) popup.classList.remove("active");
+    };
+    // Close on escape key
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && popup.classList.contains("active")) {
+        popup.classList.remove("active");
+      }
+    });
+
+    // Render recommendations cards with ARIA roles and keyboard navigation support
+    function renderRecommendations(scoredCareers) {
+      resultsSection.innerHTML = "";
+      if (!scoredCareers.length) {
+        resultsSection.innerHTML = "<p>No matching careers found. Try refining your skills and interests.</p>";
+        return;
+      }
+      scoredCareers.forEach(career => {
+        const card = document.createElement("div");
+        card.className = "recommendation-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-pressed", "false");
+        card.setAttribute("aria-label", `${career.name} career recommendation. Match confidence ${career.confidence} percent.`);
+        card.innerHTML = `
+          <h3>${career.name}</h3>
+          <p><strong>Matching Skills:</strong> ${career.matchingSkills.join(", ") || "None"}</p>
+          <p><strong>Matching Interests:</strong> ${career.matchingInterests.join(", ") || "None"}</p>
+          <p><strong>Skills to Learn:</strong> ${career.lackingSkills.length > 0 ? career.lackingSkills.join(", ") : "None"}</p>
+          <p><strong>Score:</strong> ${career.score}</p>
+          <p><strong>Match Confidence:</strong> ${career.confidence}%</p>
+          <p><em>(Click or press Enter/Space for more details)</em></p>
+        `;
+        card.onclick = () => showCareerDetails(career, career);
+        card.onkeypress = (evt) => {
+          if (evt.key === "Enter" || evt.key === " ") {
+            evt.preventDefault();
+            showCareerDetails(career, career);
+          }
+        };
+        resultsSection.appendChild(card);
+      });
+    }
+
+    // Main scoring and rendering function with sorting and filtering
+    function getAndRenderRecommendations(userSkills, userInterests) {
+      loadingSpinner.style.display = "block";
+      setTimeout(() => { // simulate async wait for UX
+        let scoredCareers = CAREERS.map(career => {
+          const matchData = scoreCareer(userSkills, userInterests, career);
+          return { ...career, ...matchData };
+        });
+        // Filter by minimum score
+        const minScore = +minScoreFilterSelect.value;
+        scoredCareers = scoredCareers.filter(c => c.score >= minScore);
+
+        // Sort by selected option
+        const sortBy = sortBySelect.value;
+        switch (sortBy) {
+          case "score":
+            scoredCareers.sort((a, b) => b.score - a.score);
+            break;
+          case "confidence":
+            scoredCareers.sort((a, b) => b.confidence - a.confidence);
+            break;
+          case "fewestSkillGaps":
+            scoredCareers.sort((a, b) => a.lackingSkills.length - b.lackingSkills.length);
+            break;
+          case "name":
+            scoredCareers.sort((a, b) => a.name.localeCompare(b.name));
+            break;
+          default:
+            break;
+        }
+
+        renderRecommendations(scoredCareers);
+        loadingSpinner.style.display = "none";
+        // Save last results for export
+        lastResults = scoredCareers;
+      }, 500);
+    }
+
+    // Event handler for form submission
+    careerForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const userSkills = parseInput(skillsInput.value);
+      const userInterests = parseInput(interestsInput.value);
+      getAndRenderRecommendations(userSkills, userInterests);
+    });
+
+    // Clearing form inputs and results
+    clearFormBtn.addEventListener("click", () => {
+      skillsInput.value = "";
+      interestsInput.value = "";
+      resultsSection.innerHTML = "";
+      lastResults = [];
+    });
+
+    // Save/load profile functionality using localStorage
+    saveProfileBtn.addEventListener("click", () => {
+      const profile = {
+        skills: skillsInput.value,
+        interests: interestsInput.value
+      };
+      localStorage.setItem('careerAdvisorProfile', JSON.stringify(profile));
+      alert("Profile saved successfully!");
+    });
+    loadProfileBtn.addEventListener("click", () => {
+      const saved = localStorage.getItem('careerAdvisorProfile');
+      if (saved) {
+        const profile = JSON.parse(saved);
+        skillsInput.value = profile.skills || "";
+        interestsInput.value = profile.interests || "";
+        // Trigger recommendation update
+        careerForm.dispatchEvent(new Event('submit'));
+      } else {
+        alert("No saved profile found.");
+      }
+    });
+
+    // Autocomplete event handlers with fuzzy search
+    skillsInput.addEventListener("input", () => fuzzySuggestions(skillsInput, skillsSuggestions, SUGGESTED_SKILLS));
+    interestsInput.addEventListener("input", () => fuzzySuggestions(interestsInput, interestsSuggestions, SUGGESTED_INTERESTS));
+    skillsInput.addEventListener("blur", () => hideSuggestionsWithDelay(skillsSuggestions));
+    interestsInput.addEventListener("blur", () => hideSuggestionsWithDelay(interestsSuggestions));
+
+    // Update results when sort or filter change if results exist
+    sortBySelect.addEventListener("change", () => {
+      const userSkills = parseInput(skillsInput.value);
+      const userInterests = parseInput(interestsInput.value);
+      if(userSkills.length > 0 || userInterests.length > 0){
+        getAndRenderRecommendations(userSkills, userInterests);
+      }
+    });
+    minScoreFilterSelect.addEventListener("change", () => {
+      const userSkills = parseInput(skillsInput.value);
+      const userInterests = parseInput(interestsInput.value);
+      if(userSkills.length > 0 || userInterests.length > 0){
+        getAndRenderRecommendations(userSkills, userInterests);
+      }
+    });
+
+    // Export recommendations as text file
+    let lastResults = [];
+    exportResultsBtn.addEventListener("click", () => {
+      if(lastResults.length === 0){
+        alert("No recommendations to export. Please get recommendations first.");
+        return;
+      }
+      let content = "Career Recommendations:\n\n";
+      lastResults.forEach(career => {
+        content += `Name: ${career.name}\nScore: ${career.score}\nMatch Confidence: ${career.confidence}%\nMatching Skills: ${career.matchingSkills.join(", ") || "None"}\nMatching Interests: ${career.matchingInterests.join(", ") || "None"}\nSkills to Learn: ${career.lackingSkills.length > 0 ? career.lackingSkills.join(", ") : "None"}\n\n`;
+      });
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "career_recommendations.txt";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+    });
+  </script>
+</body>
+</html>
